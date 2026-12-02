@@ -21,4 +21,9 @@ class Site extends Model
     {
         return $this->hasMany(EquipementSite::class);
     }
+
+    public function gestionnaires(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
 }

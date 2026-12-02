@@ -24,10 +24,12 @@
                 {{ $location->date?->format('d/m/Y') }}
             </p>
 
-            <p>
-                <strong>Équipement :</strong>
-                {{ $location->equipement?->libelle ?? 'Non renseigné' }}
-            </p>
+            <p><strong>Équipements :</strong></p>
+            @forelse ($location->equipements as $equipement)
+                <p>{{ $equipement->libelle }}</p>
+            @empty
+                <p>Aucun équipement associé.</p>
+            @endforelse
 
             <p>
                 <strong>Parcelle :</strong>

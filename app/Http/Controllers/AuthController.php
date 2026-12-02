@@ -9,6 +9,10 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
+        if (Auth::check()) {
+            return $this->redirectToDashboard();
+        }
+
         return view('auth.login');
     }
 
@@ -20,10 +24,9 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials)) {
-
             $request->session()->regenerate();
 
-            return redirect()->route('welcome');
+            return $this->redirectToDashboard();
         }
 
         return back()
@@ -33,12 +36,22 @@ class AuthController extends Controller
             ->onlyInput('email');
     }
 
+    public function redirectToDashboard()
+    {
+        return match (Auth::user()->role) {
+            'admin' => redirect()->route('admin.dashboard'),
+            'gestionnaire' => redirect()->route('manager.dashboard'),
+            'client' => redirect()->route('client.dashboard'),
+            'comptable' => redirect()->route('comptable.dashboard'),
+            default => abort(403),
+        };
+    }
+
     public function logout(Request $request)
     {
         Auth::logout();
 
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
 
         return redirect()->route('login');

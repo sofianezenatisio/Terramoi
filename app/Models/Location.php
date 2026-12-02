@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Location extends Model
 {
@@ -12,6 +13,7 @@ class Location extends Model
         'date',
         'date_paiement',
         'date_location',
+        'date_fin',
         'client_id',
         'parcelle_id',
     ];
@@ -20,11 +22,17 @@ class Location extends Model
         'date' => 'date',
         'date_paiement' => 'date',
         'date_location' => 'date',
+        'date_fin' => 'date',
     ];
 
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
+    }
+
+    public function parcelle(): BelongsTo
+    {
+        return $this->belongsTo(Parcelle::class);
     }
 
     public function equipements(): BelongsToMany
@@ -35,8 +43,8 @@ class Location extends Model
         )->withTimestamps();
     }
 
-    public function parcelle(): BelongsTo
+    public function factures(): HasMany
     {
-        return $this->belongsTo(Parcelle::class);
+        return $this->hasMany(Facture::class);
     }
 }

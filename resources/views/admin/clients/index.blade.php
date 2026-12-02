@@ -10,6 +10,12 @@
         Voici les clients enregistrés dans Terramoi.
     </p>
 
+    <p>
+        <a href="{{ route('admin.clients.create') }}" class="btn">
+            + Ajouter un client
+        </a>
+    </p>
+
     <div class="cards">
 
         @forelse ($clients as $client)
@@ -23,6 +29,15 @@
                 <p>
                     <strong>Email :</strong>
                     {{ $client->email }}
+                </p>
+
+                <p>
+                    <strong>Compte :</strong>
+                    @if ($client->user)
+                        Compte créé
+                    @else
+                        Aucun compte
+                    @endif
                 </p>
 
                 <p>
@@ -43,6 +58,14 @@
                 <a href="{{ route('admin.clients.show', $client->id) }}">
                     Voir le client
                 </a>
+
+                <form method="POST"
+                      action="{{ route('admin.clients.destroy', $client->id) }}"
+                      onsubmit="return confirm('Supprimer ce client et son compte ? Cette action est irréversible.');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit">Supprimer le client</button>
+                </form>
 
             </div>
 

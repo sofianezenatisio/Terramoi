@@ -12,7 +12,7 @@ class ParcelleController extends Controller
             'site.equipementSites',
             'typeParcelle.typeParcelleAnnees.annee',
             'locations.client',
-            'locations.equipement',
+            'locations.equipements',
         ])->find($id);
 
         if (!$parcelle) {

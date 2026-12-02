@@ -93,7 +93,8 @@
             <p>
                 Location #{{ $location->id }}
                 — Client #{{ $location->client?->id ?? 'inconnu' }}
-                — {{ $location->equipement?->libelle ?? 'Équipement inconnu' }}
+                — Équipements :
+                {{ $location->equipements->pluck('libelle')->join(', ') ?: 'Aucun' }}
             </p>
 
         @empty

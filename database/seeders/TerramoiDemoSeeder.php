@@ -27,6 +27,43 @@ class TerramoiDemoSeeder extends Seeder
                 throw new RuntimeException('Les trois types attendus doivent être Petite, Moyenne et Grande.');
             }
 
+            // Tarifs annuels des parcelles pour 2026.
+            $annee2026 = DB::table('annees')->where('annee', 2026)->first();
+
+            if (!$annee2026) {
+                throw new RuntimeException('L’année 2026 est introuvable.');
+            }
+
+            $tarifsAnnuels = [
+                'Petite' => 1440,
+                'Moyenne' => 1680,
+                'Grande' => 2040,
+            ];
+
+            foreach ($tarifsAnnuels as $libelle => $prix) {
+                $tarifExistant = DB::table('type_parcelle_annees')
+                    ->where('type_parcelle_id', $types[$libelle]->id)
+                    ->where('annee_id', $annee2026->id)
+                    ->first();
+
+                if ($tarifExistant) {
+                    DB::table('type_parcelle_annees')
+                        ->where('id', $tarifExistant->id)
+                        ->update([
+                            'prix' => $prix,
+                            'updated_at' => now(),
+                        ]);
+                } else {
+                    DB::table('type_parcelle_annees')->insert([
+                        'type_parcelle_id' => $types[$libelle]->id,
+                        'annee_id' => $annee2026->id,
+                        'prix' => $prix,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
+
             // Vérifier les données historiques à conserver.
             $clientExistant = DB::table('clients')->where('id', 1)->first();
             $parcelle1 = DB::table('parcelles')->where('id', 1)->first();

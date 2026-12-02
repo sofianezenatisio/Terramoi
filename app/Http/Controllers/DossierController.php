@@ -9,7 +9,7 @@ class DossierController extends Controller
     public function show(int $id)
     {
         $client = Client::with([
-            'locations.equipement',
+            'locations.equipements',
             'locations.parcelle.site',
             'locations.parcelle.typeParcelle',
             'demandes.prestations',

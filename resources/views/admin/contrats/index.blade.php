@@ -49,12 +49,12 @@
                     @endif
                 @endif
 
-                @if ($contrat->equipement)
-                    <p>
-                        <strong>Équipement :</strong>
-                        {{ $contrat->equipement->libelle }}
-                    </p>
-                @endif
+                <p><strong>Équipements :</strong></p>
+                @forelse ($contrat->equipements as $equipement)
+                    <p>{{ $equipement->libelle }}</p>
+                @empty
+                    <p>Aucun équipement associé.</p>
+                @endforelse
 
                 <p>
                     <strong>Date :</strong>

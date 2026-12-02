@@ -49,9 +49,11 @@
 
         <h3>Équipement</h3>
 
-        <p>
-            {{ $location->equipement?->libelle ?? 'Non renseigné' }}
-        </p>
+        @forelse ($location->equipements as $equipement)
+            <p>{{ $equipement->libelle }}</p>
+        @empty
+            <p>Aucun équipement associé.</p>
+        @endforelse
 
     </div>
 

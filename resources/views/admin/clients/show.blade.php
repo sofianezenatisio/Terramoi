@@ -8,6 +8,39 @@
         {{ $client->prenom }} {{ $client->nom }}
     </h2>
 
+    @if (session('success'))
+        <div class="card">
+            <p>{{ session('success') }}</p>
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="card">
+            <p>{{ session('error') }}</p>
+        </div>
+    @endif
+
+    <div class="card">
+        <h3>Accès au compte</h3>
+
+        @if ($client->user)
+            <p>Ce client possède déjà un compte.</p>
+            <p>Email de connexion : {{ $client->user->email }}</p>
+            <p>Rôle : {{ $client->user->role }}</p>
+        @else
+            <p>Aucun compte utilisateur n'est associé à ce client.</p>
+
+            <form method="POST" action="{{ route('admin.clients.create-account', $client->id) }}">
+                @csrf
+                <button type="submit">
+                    Créer le compte client
+                </button>
+            </form>
+
+            <p>Mot de passe provisoire : azerty</p>
+        @endif
+    </div>
+
     <div class="card">
 
         <h3>Informations du client</h3>

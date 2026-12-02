@@ -10,7 +10,7 @@ class ContratController extends Controller
     {
         $contrats = Location::with([
             'client',
-            'equipement',
+            'equipements',
             'parcelle.site',
             'parcelle.typeParcelle',
         ])->get();
@@ -24,7 +24,7 @@ class ContratController extends Controller
     {
         $location = Location::with([
             'client',
-            'equipement',
+            'equipements',
             'parcelle.site',
             'parcelle.typeParcelle',
         ])->find($id);
