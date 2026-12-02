@@ -6,6 +6,16 @@
     <section class="hero">
         <h2>Espace comptable</h2>
         <p>Suivi des factures, des paiements et des règlements de Terramoi.</p>
+
+        <p>
+            <a href="{{ route('comptable.factures.creer') }}">
+                Créer des factures
+            </a>
+            |
+            <a href="{{ route('comptable.factures.index') }}">
+                Voir toutes les factures
+            </a>
+        </p>
     </section>
 
     <section class="cards">

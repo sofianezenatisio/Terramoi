@@ -7,6 +7,7 @@ use App\Models\Facture;
 use App\Models\Paiement;
 use App\Models\Prestation;
 use App\Services\FacturationService;
+use App\Services\PaiementService;
 use Illuminate\Http\Request;
 use Throwable;
 
@@ -89,6 +90,61 @@ class ComptabiliteController extends Controller
             'clients',
             'filtres'
         ));
+    }
+
+
+    public function showFacture(int $id)
+    {
+        $facture = Facture::with(['client', 'paiements'])
+            ->findOrFail($id);
+
+        $totalPaye = (float) $facture->paiements->sum('montant');
+        $solde = max(0, (float) $facture->montant_total - $totalPaye);
+
+        return view('comptable.factures.show', compact(
+            'facture',
+            'totalPaye',
+            'solde'
+        ));
+    }
+
+    public function enregistrerPaiement(
+        Request $request,
+        int $id,
+        PaiementService $service
+    ) {
+        $donnees = $request->validate([
+            'montant' => ['required', 'numeric', 'gt:0'],
+            'date_paiement' => ['nullable', 'date', 'before_or_equal:today'],
+            'moyen_paiement' => ['nullable', 'string', 'max:100'],
+            'reference' => ['nullable', 'string', 'max:255'],
+            'commentaire' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        try {
+            $resultat = $service->enregistrerPaiement(
+                $id,
+                $donnees['montant'],
+                $donnees['date_paiement'] ?? null,
+                $donnees['moyen_paiement'] ?? null,
+                $donnees['reference'] ?? null,
+                $donnees['commentaire'] ?? null
+            );
+
+            return redirect()
+                ->route('comptable.factures.show', $id)
+                ->with('success',
+                    'Paiement de '
+                    . number_format($resultat['montant_paye'], 2, ',', ' ')
+                    . ' € enregistré. Solde restant : '
+                    . number_format($resultat['solde_restant'], 2, ',', ' ')
+                    . ' €.'
+                );
+        } catch (Throwable $e) {
+            return back()
+                ->withInput()
+                ->with('error', 'Le paiement a échoué : ' . $e->getMessage());
+        }
     }
 
     public function creer()

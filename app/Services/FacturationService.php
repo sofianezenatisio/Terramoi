@@ -192,6 +192,12 @@ class FacturationService
                     );
                 }
 
+                if ($prestation->demande->statut !== 'Terminée') {
+                    throw new RuntimeException(
+                        "La prestation {$prestation->id} ne peut pas être facturée : sa demande n'est pas terminée."
+                    );
+                }
+
                 if ((float) $prestation->prix < 0) {
                     throw new RuntimeException(
                         "Le prix de la prestation {$prestation->id} est invalide."

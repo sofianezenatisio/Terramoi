@@ -74,6 +74,7 @@
                             <th>Payé</th>
                             <th>Solde</th>
                             <th>Statut</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -95,6 +96,11 @@
                                 <td>{{ number_format($paye, 2, ',', ' ') }} €</td>
                                 <td>{{ number_format($solde, 2, ',', ' ') }} €</td>
                                 <td>{{ ucfirst(str_replace('_', ' ', $facture->statut)) }}</td>
+                                <td>
+                                    <a href="{{ route('comptable.factures.show', $facture->id) }}">
+                                        Voir / Gérer
+                                    </a>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

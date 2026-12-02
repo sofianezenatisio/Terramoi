@@ -113,6 +113,14 @@ Route::middleware(['auth', 'role:comptable'])->group(function () {
     Route::get('/comptable/factures', [ComptabiliteController::class, 'factures'])
         ->name('comptable.factures.index');
 
+    Route::get('/comptable/factures/{id}', [ComptabiliteController::class, 'showFacture'])
+        ->whereNumber('id')
+        ->name('comptable.factures.show');
+
+    Route::post('/comptable/factures/{id}/paiements', [ComptabiliteController::class, 'enregistrerPaiement'])
+        ->whereNumber('id')
+        ->name('comptable.factures.paiements.store');
+
     Route::get('/comptable/factures/creer', [ComptabiliteController::class, 'creer'])
         ->name('comptable.factures.creer');
 
