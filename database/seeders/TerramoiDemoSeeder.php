@@ -20,10 +20,11 @@ class TerramoiDemoSeeder extends Seeder
             $repartition = [14, 12, 11, 10, 10, 10, 9, 9, 8, 7];
             $loueesParSite = [9, 7, 7, 6, 6, 6, 5, 5, 5, 4];
 
-            $types = DB::table('type_parcelles')->orderBy('id')->pluck('id');
+            $types = DB::table('type_parcelles')->get()->keyBy('libelle');
+            $typesAttendus = ['Petite', 'Moyenne', 'Grande'];
 
-            if ($types->count() < 3) {
-                throw new RuntimeException('Il faut au moins 3 types de parcelles.');
+            if ($types->count() !== 3 || array_diff($typesAttendus, $types->keys()->all()) || array_diff($types->keys()->all(), $typesAttendus)) {
+                throw new RuntimeException('Les trois types attendus doivent être Petite, Moyenne et Grande.');
             }
 
             // Vérifier les données historiques à conserver.
@@ -163,22 +164,30 @@ class TerramoiDemoSeeder extends Seeder
                     throw new RuntimeException("Pas assez de parcelles sur le site {$site->id}.");
                 }
 
-                $selection = collect();
+                // Priorité : parcelles déjà liées à une location, puis déjà louées,
+                // puis les autres. Cela préserve au mieux les données existantes.
+                $idsLiees = DB::table('locations')
+                    ->join('parcelles', 'parcelles.id', '=', 'locations.parcelle_id')
+                    ->where('parcelles.site_id', $site->id)
+                    ->pluck('parcelles.id')
+                    ->all();
 
-                // La parcelle 1 est impérativement conservée.
-                if ($index === 0) {
-                    $selection->push($parcelles->firstWhere('id', 1));
+                $parcellesTriees = $parcelles->sortBy(function ($parcelle) use ($idsLiees) {
+                    if (in_array($parcelle->id, $idsLiees)) {
+                        return 0;
+                    }
+                    if ($parcelle->statut === 'Louée') {
+                        return 1;
+                    }
+                    return 2;
+                })->values();
+
+                // La parcelle 1 reste impérativement incluse.
+                if ($index === 0 && !$parcellesTriees->contains('id', 1)) {
+                    throw new RuntimeException('La parcelle historique 1 est absente du premier site.');
                 }
 
-                foreach ($parcelles as $parcelle) {
-                    if ($selection->count() >= $repartition[$index]) {
-                        break;
-                    }
-
-                    if (!$selection->contains('id', $parcelle->id)) {
-                        $selection->push($parcelle);
-                    }
-                }
+                $selection = $parcellesTriees->take($repartition[$index])->values();
 
                 if ($selection->count() !== $repartition[$index]) {
                     throw new RuntimeException('Impossible de construire la répartition demandée.');
@@ -208,8 +217,8 @@ class TerramoiDemoSeeder extends Seeder
                     ];
 
                     if ((int) $parcelle->id !== 1) {
-                        $modifications['type_parcelle_id'] =
-                            $types[$position % $types->count()];
+                        $typeLibelle = $typesAttendus[($position + $index) % 3];
+                        $modifications['type_parcelle_id'] = $types[$typeLibelle]->id;
                     }
 
                     DB::table('parcelles')->where('id', $parcelle->id)->update($modifications);
@@ -358,6 +367,42 @@ class TerramoiDemoSeeder extends Seeder
                 throw new RuntimeException(
                     "Contrôle final invalide : {$louees} louées, {$disponibles} disponibles, {$locations} locations."
                 );
+            }
+
+            $totalParcelles = DB::table('parcelles')->count();
+            $autresStatuts = DB::table('parcelles')->whereNotIn('statut', ['Louée', 'Disponible'])->count();
+            if ($totalParcelles !== 100 || $autresStatuts !== 0) {
+                throw new RuntimeException('Il doit rester exactement 100 parcelles, sans autre statut que Louée ou Disponible.');
+            }
+
+            foreach ($sites as $index => $site) {
+                $totalSite = DB::table('parcelles')->where('site_id', $site->id)->count();
+                $loueesSite = DB::table('parcelles')->where('site_id', $site->id)->where('statut', 'Louée')->count();
+                if ($totalSite !== $repartition[$index] || $loueesSite !== $loueesParSite[$index]) {
+                    throw new RuntimeException("Répartition incorrecte pour le site {$site->id}.");
+                }
+            }
+
+            $locationSansParcelleLouee = DB::table('locations')
+                ->join('parcelles', 'parcelles.id', '=', 'locations.parcelle_id')
+                ->where('parcelles.statut', '!=', 'Louée')
+                ->exists();
+            $parcelleLoueeSansLocation = DB::table('parcelles')
+                ->leftJoin('locations', 'locations.parcelle_id', '=', 'parcelles.id')
+                ->where('parcelles.statut', 'Louée')
+                ->whereNull('locations.id')
+                ->exists();
+            if ($locationSansParcelleLouee || $parcelleLoueeSansLocation) {
+                throw new RuntimeException('Chaque parcelle louée doit avoir une location et aucune parcelle disponible ne doit en avoir.');
+            }
+
+            $equipementsCollectifsAttendus = 10 * array_sum($collectifs);
+            if (DB::table('equipement_sites')->count() !== $equipementsCollectifsAttendus) {
+                throw new RuntimeException("Il faut exactement {$equipementsCollectifsAttendus} équipements collectifs.");
+            }
+
+            if (DB::table('prestations')->count() !== 5) {
+                throw new RuntimeException('Il doit y avoir exactement cinq prestations, Étude comprise.');
             }
 
             $doublons = DB::table('locations')
